@@ -1,0 +1,55 @@
+db.createCollection("books", {
+  validator: {
+     $jsonSchema: {bsonType: "object", required: ["title"],
+      properties: {
+        title: {
+          bsonType: "string", minLength: 1}}}}})
+
+
+db.authors.insertOne({name: "author1", nationality: "british"})
+
+
+db.createCollection("logs", {capped: true, size: 1024 * 1024})
+
+
+db.books.insertOne({title: "book2", author: "ali", year: 1937, genres: ["fantasy", "adventure"]})
+
+
+db.books.insertMany([{title: "book2", author: "ali", year: 1937, genres: ["fantasy", "adventure"]},{"title": "book2", "author": "ali", "year": 1987, "genres": ["adventure", "fantasy"]}
+, {title: "book2", author: "ali", year: 1987, genres: ["adventure", "fantasy"]}
+ ])
+
+db.logs.insertOne({book_id: "6980dbb42811c4593379d9fe", action: "borrowed"})
+
+db.books.updateOne({title: "future"},{$set:{"year": 2022}})
+
+db.books.findOne({title: "new world"})
+
+db.books.find({year:{$gte:1990, $lte :2010}})
+
+db.books.find({genres: {$in: ["science fiction"]}})
+
+db.books.find().skip(2).limit(3).sort({year: -1})
+
+db.books.find({year:{$type: 16}})
+
+db.books.find({genres: {$nin: ["horror", "science fiction"]}})
+
+db.books.deleteMany({year: {$lt: 2000}})
+
+db.books.aggregate([{$match: {year: {$gt: 2000}}}, {$sort: {year: -1}}])
+
+db.books.aggregate([{$match: {year: {$gt: 2000}}}, {$project: {genres: 0, _id: 0}}])
+
+db.books.aggregate([{$unwind: {path: "$genres"}}])
+
+db.books.aggregate([{$lookup: {from: "logs", localField: "_id", foreignField: "book_id", as: "book_details"}}])
+
+
+
+
+
+
+
+
+
